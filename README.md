@@ -12,7 +12,7 @@ Built with [Jekyll](http://jekyllrb.com/) and published by GitHub Pages
 - **Dark mode and fire switch**, round buttons in the top-right corner of every page (`js/controls.js`, markup in `_includes/header.html`). Dark mode follows the system until you click; the choice is saved in `localStorage` (`blog:theme`, `blog:fire`) and applies on every page, including the landing page at rodolfocaldeira.com (same origin, same keys). A tiny inline script in the head applies it before first paint, so there is no flash. Turning the fire off hides the canvas and stops the animation loop. Dark colours are CSS variables under `html[data-theme="dark"]` in `css/main.css`; code blocks are inverted with a CSS filter.
 - **Older / newer links** at the end of every post, and the **Left / Right arrow keys** move between posts (`js/keynav.js`).
 - **Throw down:** a rock-paper-scissors game at the end of every post (keys **R**, **P**, **S**), using the hands from my Throw Down game (`_includes/throw.html`, `js/play.js`, `css/play.css`).
-- **Punchable face** on the About page (key **F**, hold it to punch fast; synthesised sounds with an on/off button): original pixel art in the Doom status-bar style.
+- **Punchable face** on the About page (key **F**, hold it to punch fast; synthesised sounds with an on/off button; every punch comes from a random direction: left, right, above, below or a diagonal, with jitter): original pixel art in the Doom status-bar style.
 - **Shared counts** ("N throws so far, by everyone") come from a tiny Cloudflare Worker, see below. Without it the games still work and the tally stays in the browser.
 
 ## Layout of the repo

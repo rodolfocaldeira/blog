@@ -204,6 +204,24 @@
       look = [-1, 0, 1][Math.floor(Math.random() * 3)]; draw('idle', hp === 100 && Math.random() < 0.2);
     }, 1100);
 
+    // Every punch comes from a different direction: left, right, above, below and the diagonals,
+    // with a little random jitter. 0 deg is the right, angles go clockwise (screen coordinates).
+    var DIRS = [180, 0, 225, 315, 135, 45, 90, 270], lastDir = -1;
+    function aim() {
+      var i; do { i = Math.floor(Math.random() * DIRS.length); } while (i === lastDir);
+      lastDir = i;
+      var phi = (DIRS[i] + (Math.random() * 24 - 12)) * Math.PI / 180;
+      var u = parseFloat(getComputedStyle(document.documentElement).fontSize) || 18;
+      var c = Math.cos(phi), n = Math.sin(phi);
+      function px(v) { return Math.round(v) + 'px'; }
+      var st = stage.style;
+      st.setProperty('--sx', px(c * 12 * u)); st.setProperty('--sy', px(n * 12 * u));        // start, off the face
+      st.setProperty('--ix', px(c * 5.6 * u)); st.setProperty('--iy', px(n * 5.6 * u));      // where it lands
+      st.setProperty('--rot', (phi * 180 / Math.PI - 90).toFixed(1) + 'deg');                  // fingers point at the face
+      st.setProperty('--fx', px(c * 3 * u)); st.setProperty('--fy', px(n * 3 * u));          // impact flash
+      st.setProperty('--kx', px(-c * 18)); st.setProperty('--ky', px(-n * 18)); st.setProperty('--kr', (c > 0 ? -6 : 6) + 'deg'); // recoil, away from the fist
+    }
+
     // Punches can come as fast as you can click: each one restarts the animation, at most one per 90 ms.
     function punch() {
       var now = Date.now();
@@ -212,7 +230,7 @@
       punches++; store('face:punches', punches);
       pending++; clearTimeout(flushTimer);
       flushTimer = setTimeout(function () { var n = pending; pending = 0; counter.hit(function (c) { sharedEl.textContent = c + (c === 1 ? ' punch' : ' punches') + ' by everyone'; }, n); }, 800);
-      stage.style.setProperty('--travel', stage.offsetWidth * 0.34 + 'px');
+      aim();
       restart(stage, 'punching');
       if (soundOn) audio.punch();
       setTimeout(function () {                       // the moment of impact
