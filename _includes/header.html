@@ -41,10 +41,10 @@
   <meta name="theme-color" content="#368b8f">
   <link rel="icon" href="{{ site.baseurl }}/favicon.ico">
   <link rel="preload" href="{{ site.baseurl }}/fonts/homestead/homestead-regular-webfont.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{{ site.baseurl }}/css/main.css">
-  <link rel="stylesheet" href="{{ site.baseurl }}/css/syntax.css">
-  <link rel="stylesheet" href="{{ site.baseurl }}/css/play.css">
-  <link rel="stylesheet" href="{{ site.baseurl }}/css/shotgun.css">
+  <link rel="stylesheet" href="{{ site.baseurl }}/css/main.css?v={{ site.time | date: "%s" }}">
+  <link rel="stylesheet" href="{{ site.baseurl }}/css/syntax.css?v={{ site.time | date: "%s" }}">
+  <link rel="stylesheet" href="{{ site.baseurl }}/css/play.css?v={{ site.time | date: "%s" }}">
+  <link rel="stylesheet" href="{{ site.baseurl }}/css/shotgun.css?v={{ site.time | date: "%s" }}">
 </head>
 <body{% if page.layout == 'post' %} class="post"{% endif %}>
 <div class="controls" role="group" aria-label="Display settings">
