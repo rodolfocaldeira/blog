@@ -82,7 +82,7 @@
       busy = true;
       picks.forEach(function (b) { b.disabled = true; b.classList.toggle('chosen', b.dataset.kind === choice); });
       var mine = choice, theirs = kinds[Math.floor(Math.random() * 3)];
-      arena.classList.remove('revealed', 'win', 'lose', 'draw');
+      arena.classList.remove('revealed', 'win', 'lose', 'draw', 'impact');
       setHands('rock', 'rock');
       var step = reduced ? 150 : 380;
       arena.classList.add('shaking');
