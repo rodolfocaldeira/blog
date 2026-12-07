@@ -54,9 +54,9 @@
         if (!url) return;
         fetch(url).then(function (r) { return r.json(); }).then(function (d) { if (typeof d.count === 'number') cb(d.count); }).catch(function () {});
       },
-      hit: function (cb) {
+      hit: function (cb, n) {
         if (!url) return;
-        fetch(url, { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) { if (typeof d.count === 'number') cb(d.count); }).catch(function () {});
+        fetch(url + (n > 1 ? '&n=' + n : ''), { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) { if (typeof d.count === 'number') cb(d.count); }).catch(function () {});
       }
     };
   }
@@ -128,6 +128,7 @@
     s += rect(4, 26, 16, 2, SKIN_D);               // chin shade
     s += rect(2, 2, 20, 4, HAIR) + rect(2, 6, 3, 6, HAIR) + rect(19, 6, 3, 6, HAIR) + rect(5, 6, 14, 1, HAIR); // hair + sideburns
     s += rect(11, 14, 2, 5, SKIN_D) + rect(10, 18, 4, 1, SKIN_D);                 // nose
+    s += rect(8, 18, 1, 1, '#4a2a16');                                            // square mole, left of the nose base
     var angry = state === 'ouch' ? 1 : 0;
     s += rect(5, 8 + angry, 5, 1, HAIR) + rect(14, 8 + angry, 5, 1, HAIR);        // brows
     if (state === 'dead') {
@@ -136,7 +137,7 @@
       s += rect(6, 11, 4, 1, HAIR) + rect(14, 11, 4, 1, HAIR);                   // squeezed eyes
     } else {
       s += rect(6, 10, 4, 2, '#fff') + rect(14, 10, 4, 2, '#fff');              // whites
-      s += rect(7 + look, 10, 2, 2, '#26364a') + rect(15 + look, 10, 2, 2, '#26364a'); // pupils
+      s += rect(7 + look, 10, 2, 2, '#6b3a1a') + rect(15 + look, 10, 2, 2, '#6b3a1a'); // brown eyes
     }
     if (state === 'dead') s += rect(8, 21, 8, 1, HAIR) + rect(7, 22, 1, 1, HAIR) + rect(16, 22, 1, 1, HAIR);
     else if (state === 'ouch') s += rect(8, 20, 8, 4, '#3a0d0d') + rect(9, 20, 6, 1, '#fff');
@@ -150,11 +151,46 @@
     return '<svg class="face-svg" viewBox="0 0 24 30" shape-rendering="crispEdges" role="img" aria-label="A grumpy pixel-art face">' + s + '</svg>';
   }
 
+  /* Sounds, synthesised with Web Audio (no files). Starts on the first punch, a user gesture. */
+  var audio = (function () {
+    var ctx = null, noiseBuf = null;
+    function ready() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+        ctx = new AC();
+        noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.12), ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return true;
+    }
+    function tone(type, f0, f1, dur, vol, delay) {
+      var t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function noise(dur, vol, delay) {
+      var t = ctx.currentTime + (delay || 0), n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      n.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = 1500;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      n.connect(f); f.connect(g); g.connect(ctx.destination); n.start(t); n.stop(t + dur);
+    }
+    return {
+      punch: function () { if (!ready()) return; tone('sine', 190, 45, 0.14, 0.55); noise(0.09, 0.4); },   // thump + smack
+      hurt: function () { if (!ready()) return; tone('square', 230 + Math.random() * 90, 95, 0.16, 0.09, 0.03); }, // grunt
+      dead: function () { if (!ready()) return; tone('sawtooth', 320, 50, 0.7, 0.12, 0.05); noise(0.25, 0.25, 0.05); },
+      revive: function () { if (!ready()) return; tone('square', 330, 660, 0.12, 0.07); tone('square', 495, 990, 0.12, 0.07, 0.12); }
+    };
+  })();
+
   function initFace(root) {
     var stage = root.querySelector('.face-stage'), faceEl = root.querySelector('.face-face'), fist = root.querySelector('.face-fist');
     var health = root.querySelector('.face-health'), bar = root.querySelector('.face-bar i'), punchesEl = root.querySelector('.face-punches'), sharedEl = root.querySelector('.face-shared');
+    var soundBtn = root.querySelector('.face-sound');
     var counter = Counter(root.getAttribute('data-api'), 'face');
-    var hp = 100, level = 0, busy = false, look = 0, punches = store('face:punches') || 0, dead = false;
+    var hp = 100, level = 0, look = 0, punches = store('face:punches') || 0, dead = false, lastPunch = 0, calmTimer = null, pending = 0, flushTimer = null;
+    var soundOn = store('face:sound') !== false;
     fist.innerHTML = hand('rock', '#3a9ba0');
 
     function draw(state, grin) { faceEl.innerHTML = face(state || 'idle', look, level, grin); }
@@ -162,37 +198,44 @@
       health.textContent = 'Health ' + hp + '%'; bar.style.width = hp + '%';
       punchesEl.textContent = punches + (punches === 1 ? ' punch' : ' punches') + ' thrown';
     }
-    function idleLook() { if (busy || dead) return; look = [-1, 0, 1][Math.floor(Math.random() * 3)]; draw('idle', hp === 100 && Math.random() < 0.2); }
-    setInterval(idleLook, 1100);
+    function showSound() { soundBtn.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+    setInterval(function () {
+      if (dead || calmTimer) return;
+      look = [-1, 0, 1][Math.floor(Math.random() * 3)]; draw('idle', hp === 100 && Math.random() < 0.2);
+    }, 1100);
 
+    // Punches can come as fast as you can click: each one restarts the animation, at most one per 90 ms.
     function punch() {
-      if (busy || dead) return;
-      busy = true;
+      var now = Date.now();
+      if (dead || now - lastPunch < 90) return;
+      lastPunch = now;
       punches++; store('face:punches', punches);
-      counter.hit(function (n) { sharedEl.textContent = n + (n === 1 ? ' punch' : ' punches') + ' by everyone'; });
-      var travel = stage.offsetWidth * 0.34;
-      stage.style.setProperty('--travel', travel + 'px');
+      pending++; clearTimeout(flushTimer);
+      flushTimer = setTimeout(function () { var n = pending; pending = 0; counter.hit(function (c) { sharedEl.textContent = c + (c === 1 ? ' punch' : ' punches') + ' by everyone'; }, n); }, 800);
+      stage.style.setProperty('--travel', stage.offsetWidth * 0.34 + 'px');
       restart(stage, 'punching');
+      if (soundOn) audio.punch();
       setTimeout(function () {                       // the moment of impact
-        hp = Math.max(0, hp - 20); level = Math.min(4, Math.round((100 - hp) / 25));
+        hp = Math.max(0, hp - 5); level = Math.min(4, Math.round((100 - hp) / 25));
         dead = hp === 0;
         draw(dead ? 'dead' : 'ouch');
-        restart(faceEl, 'hit'); screenFlash(); fire(dead ? 3 : 2); showStats();
-      }, reduced ? 0 : 230);
-      setTimeout(function () {
-        busy = false;
-        if (dead) { setTimeout(revive, reduced ? 800 : 1800); } else { look = 0; draw('idle', false); }
-      }, reduced ? 100 : 700);
+        restart(faceEl, 'hit'); if (!reduced) fire(dead ? 3 : 1); showStats();
+        if (soundOn) { if (dead) audio.dead(); else audio.hurt(); }
+        if (dead) { setTimeout(revive, reduced ? 800 : 1800); screenFlash(); }
+      }, reduced ? 0 : 90);
+      clearTimeout(calmTimer);
+      calmTimer = setTimeout(function () { calmTimer = null; if (!dead) { look = 0; draw('idle', false); } }, 450);
     }
-    function revive() { hp = 100; level = 0; dead = false; look = 0; draw('idle', true); showStats(); }
+    function revive() { hp = 100; level = 0; dead = false; look = 0; draw('idle', true); showStats(); if (soundOn) audio.revive(); }
 
-    stage.addEventListener('click', punch);
+    stage.addEventListener('pointerdown', function (e) { e.preventDefault(); punch(); });
     stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); punch(); } });
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       if (e.key.toLowerCase() === 'f') punch();
     });
-    draw('idle', true); showStats();
+    soundBtn.addEventListener('click', function () { soundOn = !soundOn; store('face:sound', soundOn); showSound(); });
+    draw('idle', true); showStats(); showSound();
     counter.load(function (n) { sharedEl.textContent = n + (n === 1 ? ' punch' : ' punches') + ' by everyone'; });
   }
 

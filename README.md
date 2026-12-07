@@ -11,7 +11,7 @@ Built with [Jekyll](http://jekyllrb.com/) and published by GitHub Pages
 - **Design (2026-12):** Homestead titles, Georgia text, the teal of rodolfocaldeira.com, a white "paper" on the pixel-texture background, and the Doom fire behind it (`js/doom-fire.js`, copied from the main site; it ignites under the cursor and when you hover the logo, and keeps burning on resize). Layout idea from retro.simplebits.com: a year-grouped list on the home page.
 - **Older / newer links** at the end of every post, and the **Left / Right arrow keys** move between posts (`js/keynav.js`).
 - **Throw down:** a rock-paper-scissors game at the end of every post (keys **R**, **P**, **S**), using the hands from my Throw Down game (`_includes/throw.html`, `js/play.js`, `css/play.css`).
-- **Punchable face** on the About page (key **F**): original pixel art in the Doom status-bar style.
+- **Punchable face** on the About page (key **F**, hold it to punch fast; synthesised sounds with an on/off button): original pixel art in the Doom status-bar style.
 - **Shared counts** ("N throws so far, by everyone") come from a tiny Cloudflare Worker, see below. Without it the games still work and the tally stays in the browser.
 
 ## Layout of the repo
@@ -51,7 +51,7 @@ Things to check by hand: the home list, a post (older / newer links, **Left** an
 
 Deployed 2026-12-07 on my Cloudflare account as `blog-play-counter`, with a Workers KV namespace `COUNTS`. URL: `https://blog-play-counter.caldeira-rodolfo.workers.dev` (set as `play_api` in `_config.yml`).
 
-- `GET /?k=<key>` returns `{"count": n}`; `POST /?k=<key>` adds one. Keys are `throw/<post path>` and `face`.
+- `GET /?k=<key>` returns `{"count": n}`; `POST /?k=<key>` adds one (`&n=<1..50>` adds a batch; the face sends punches in batches). Keys are `throw/<post path>` and `face`.
 - POSTs are accepted only from `https://rodolfocaldeira.com` and `http://localhost:4000`; keys are limited to `[a-z0-9/_.-]`, 100 characters.
 - KV is not atomic, so two throws at the same instant can count as one. Fine for a game.
 - Redeploy after editing `_worker/index.js`: `cd _worker && npx wrangler deploy` (log in once with `npx wrangler login`).

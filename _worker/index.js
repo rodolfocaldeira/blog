@@ -1,4 +1,5 @@
-// Tiny counter for the blog's games. GET /?k=throw/2015/05/10/slug returns {count}; POST increments it.
+// Tiny counter for the blog's games. GET /?k=throw/2015/05/10/slug returns {count}; POST adds 1,
+// or ?n=<1..50> to add a batch (the punchable face sends punches in batches).
 // Storage: one Workers KV namespace bound as COUNTS. KV is not atomic, which is fine for a fun counter.
 const ALLOWED = ['https://rodolfocaldeira.com', 'http://localhost:4000', 'http://127.0.0.1:4000'];
 
@@ -23,7 +24,8 @@ export default {
     const kvKey = 'c:' + key;
     let count = parseInt((await env.COUNTS.get(kvKey)) || '0', 10) || 0;
     if (request.method === 'POST') {
-      count += 1;
+      const n = Math.min(50, Math.max(1, parseInt(new URL(request.url).searchParams.get('n') || '1', 10) || 1));
+      count += n;
       await env.COUNTS.put(kvKey, String(count));
     } else if (request.method !== 'GET') {
       return json({ error: 'method' }, 405);
