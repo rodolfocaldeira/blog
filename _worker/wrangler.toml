@@ -1,0 +1,9 @@
+name = "blog-play-counter"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# Create the namespace first:  npx wrangler kv namespace create COUNTS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "COUNTS"
+id = "a36ac548396445fab16871913073b56b"

@@ -5,3 +5,9 @@ highlighter: rouge
 markdown: kramdown
 baseurl: /blog
 url: https://rodolfocaldeira.com
+title: Rodolfo Caldeira
+author: Rodolfo Caldeira
+description: A blog by Rodolfo Caldeira, a developer who likes to push pixels from time to time.
+
+# URL of the counter Worker (see _worker/README.md). Leave empty to keep counts in the browser only.
+play_api: "https://blog-play-counter.caldeira-rodolfo.workers.dev"

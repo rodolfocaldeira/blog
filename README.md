@@ -1,13 +1,65 @@
-# rodolfocaldeira.github.com
+# rodolfocaldeira.com/blog
 
-My personal blog, where I share all things web related. 
-You can see it here [rodolfocaldeira.com/blog](https://rodolfocaldeira.com/blog/).
+My personal blog, where I share all things web related.
+Live at [rodolfocaldeira.com/blog](https://rodolfocaldeira.com/blog/).
 
-Built with [Jekyll](http://jekyllrb.com/) and powered by
-[Github pages](http://pages.github.com/).
+Built with [Jekyll](http://jekyllrb.com/) and published by GitHub Pages
+(`baseurl: /blog`, so internal links need `{{ site.baseurl }}`).
+
+## What's in it
+
+- **Design (2026-12):** Homestead titles, Georgia text, the teal of rodolfocaldeira.com, a white "paper" on the pixel-texture background, and the Doom fire behind it (`js/doom-fire.js`, copied from the main site; it ignites under the cursor and when you hover the logo, and keeps burning on resize). Layout idea from retro.simplebits.com: a year-grouped list on the home page.
+- **Older / newer links** at the end of every post, and the **Left / Right arrow keys** move between posts (`js/keynav.js`).
+- **Throw down:** a rock-paper-scissors game at the end of every post (keys **R**, **P**, **S**), using the hands from my Throw Down game (`_includes/throw.html`, `js/play.js`, `css/play.css`).
+- **Punchable face** on the About page (key **F**): original pixel art in the Doom status-bar style.
+- **Shared counts** ("N throws so far, by everyone") come from a tiny Cloudflare Worker, see below. Without it the games still work and the tally stays in the browser.
+
+## Layout of the repo
+
+| Path | What |
+|---|---|
+| `_layouts/`, `_includes/` | page templates; `throw.html` is the game |
+| `index.html`, `about/` | home list and About page (About has `play: true` to load the games) |
+| `css/main.css`, `css/play.css`, `css/syntax.css` | styles (syntax = Rouge code colours) |
+| `js/doom-fire.js`, `js/keynav.js`, `js/play.js` | fire, arrow keys, games |
+| `fonts/homestead/` | the Homestead web fonts |
+| `assets/img/` | textures and the About photo |
+| `_worker/` | the counter Worker (not published by Jekyll: folders starting with `_` are skipped) |
+| `_config.yml` | `play_api` is the Worker URL; empty means counts stay in the browser |
+
+## Test it locally (Docker via OrbStack)
+
+Jekyll isn't installed on this Mac, so I run it in a container. OrbStack provides Docker.
+
+1. Start OrbStack (`open -a OrbStack`) and wait until `docker info` works.
+2. From the repo root:
+
+   ```bash
+   docker run -d --name blog-preview -p 4000:4000 -v "$PWD":/srv/jekyll jekyll/jekyll:4 \
+     jekyll serve --host 0.0.0.0 --baseurl /blog --destination /tmp/_site
+   ```
+
+3. Open <http://localhost:4000/blog/>. Edits to posts, layouts, CSS and JS rebuild on save; refresh the browser.
+4. After changing `_config.yml`, restart: `docker restart blog-preview`.
+5. Look at the logs: `docker logs blog-preview`. Stop and remove: `docker rm -f blog-preview`.
+
+Things to check by hand: the home list, a post (older / newer links, **Left** and **Right** keys, a throw with **R**, **P** or **S**), the About page (**F** punches the face), a phone-width window, and the page with "reduce motion" on. The first run pulls the image (a few hundred MB).
+
+`localhost:4000` is allowed by the Worker, so shared counts work from the local preview too. Test throws and punches are real and add to the counts; delete them with the commands below if you care.
+
+## The counter Worker (`_worker/`)
+
+Deployed 2026-12-07 on my Cloudflare account as `blog-play-counter`, with a Workers KV namespace `COUNTS`. URL: `https://blog-play-counter.caldeira-rodolfo.workers.dev` (set as `play_api` in `_config.yml`).
+
+- `GET /?k=<key>` returns `{"count": n}`; `POST /?k=<key>` adds one. Keys are `throw/<post path>` and `face`.
+- POSTs are accepted only from `https://rodolfocaldeira.com` and `http://localhost:4000`; keys are limited to `[a-z0-9/_.-]`, 100 characters.
+- KV is not atomic, so two throws at the same instant can count as one. Fine for a game.
+- Redeploy after editing `_worker/index.js`: `cd _worker && npx wrangler deploy` (log in once with `npx wrangler login`).
+- See counts: `npx wrangler kv key list --binding COUNTS --remote`. Reset one: `npx wrangler kv key delete --binding COUNTS --remote "c:throw/2012/08/19/hello-world"`.
+- The KV namespace id in `wrangler.toml` is not a secret; no API tokens are stored in this repo.
 
 ## License
 
 Feel free to use the design of the website, everything is licensed under
 the [MIT License](http://en.wikipedia.org/wiki/MIT_License). However
-all the content is copyrighted.
+all the content is copyrighted. The Homestead fonts keep their own licence.

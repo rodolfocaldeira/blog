@@ -1,0 +1,21 @@
+<section class="throw" aria-labelledby="throw-title" data-key="{{ page.url | remove_first: '/' | remove: '.html' }}" data-api="{{ site.play_api }}">
+  <h2 id="throw-title">Throw down</h2>
+  <p class="throw-sub">Beat the blog at rock, paper, scissors. <span class="hint-keys">(Keys: <kbd>R</kbd> <kbd>P</kbd> <kbd>S</kbd>)</span></p>
+
+  <div class="throw-arena">
+    <div class="throw-side left"><div class="throw-you"></div></div>
+    <div class="throw-vs" aria-hidden="true">VS</div>
+    <div class="throw-side right"><div class="throw-blog"></div></div>
+  </div>
+
+  <div class="throw-call" aria-live="polite">Pick your throw</div>
+
+  <div class="throw-picks">
+    <button type="button" class="throw-pick" data-kind="rock"></button>
+    <button type="button" class="throw-pick" data-kind="paper"></button>
+    <button type="button" class="throw-pick" data-kind="scissors"></button>
+  </div>
+
+  <p class="throw-tally"></p>
+  <p class="throw-shared"></p>
+</section>

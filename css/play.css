@@ -1,0 +1,73 @@
+/* Throw down (end of posts) and the punchable face (About) */
+.throw, .face-box { margin-top: 3.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); text-align: center; }
+.throw h2, .face-box h2 { font-family: var(--inline); font-weight: normal; font-size: 2.4rem; line-height: 1; color: var(--teal); text-transform: uppercase; }
+.throw-sub, .face-sub { margin-top: .5rem; font-size: .85rem; font-style: italic; color: var(--muted); }
+
+/* Arena */
+.throw-arena { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 1.2rem; height: 11.5rem; margin-top: 1.5rem; overflow: hidden; }
+.throw-side { width: 7.5rem; transform-origin: 50% 100%; }
+.throw-side.left { transform: rotate(10deg); }
+.throw-side.right { transform: scaleX(-1) rotate(10deg); }
+.hand-svg { display: block; width: 100%; height: auto; }
+.throw-vs { align-self: center; font-family: var(--inline); font-size: 2rem; color: var(--ink); }
+.throw-arena.shaking .throw-side { animation: hand-shake .38s ease-in-out infinite; }
+.throw-arena.shaking .throw-side.right { animation-name: hand-shake-r; }
+@keyframes hand-shake { 0%, 100% { transform: rotate(10deg) translateY(10px); } 50% { transform: rotate(4deg) translateY(-14px); } }
+@keyframes hand-shake-r { 0%, 100% { transform: scaleX(-1) rotate(10deg) translateY(10px); } 50% { transform: scaleX(-1) rotate(4deg) translateY(-14px); } }
+.throw-arena.impact .throw-side.left { animation: hand-hit .35s ease-out; }
+.throw-arena.impact .throw-side.right { animation: hand-hit-r .35s ease-out; }
+@keyframes hand-hit { 0% { transform: rotate(10deg) scale(1.25) translateY(-8px); } 100% { transform: rotate(10deg); } }
+@keyframes hand-hit-r { 0% { transform: scaleX(-1) rotate(10deg) scale(1.25) translateY(-8px); } 100% { transform: scaleX(-1) rotate(10deg); } }
+.throw-arena.win .left, .throw-arena.lose .right { filter: drop-shadow(0 0 14px rgba(var(--teal-glow), .9)); }
+.throw-arena.win .right, .throw-arena.lose .left { opacity: .55; }
+
+/* Call-out text */
+.throw-call { margin-top: .6rem; min-height: 3rem; font-family: var(--title); font-size: 2rem; line-height: 1.4; text-transform: uppercase; color: var(--ink); }
+.throw-call.win { color: var(--teal); } .throw-call.lose { color: #b0302a; } .throw-call.draw { color: var(--muted); }
+.throw-call.slam { animation: slam .45s cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes slam { 0% { transform: rotate(-4deg) scale(1.9); opacity: 0; } 55% { transform: rotate(-4deg) scale(.93); opacity: 1; } 100% { transform: rotate(-4deg) scale(1); } }
+
+/* Picks */
+.throw-picks { display: flex; justify-content: center; gap: .9rem; margin-top: .8rem; }
+.throw-pick { display: flex; flex-direction: column; align-items: center; gap: .15rem; width: 5.6rem; padding: .5rem .4rem .45rem; background: rgba(255,255,255,.7); border: 2px solid var(--rule); cursor: pointer; font: inherit; color: var(--ink); transition: box-shadow .12s ease-out, transform .12s ease-out, border-color .12s; }
+.throw-pick .pick-hand { width: 2.6rem; display: block; }
+.throw-pick .pick-label { font-family: var(--title); text-transform: uppercase; font-size: .85rem; letter-spacing: .04em; }
+.throw-pick:hover:not(:disabled), .throw-pick:focus-visible { box-shadow: 5px 6px 0 0 var(--mint); transform: translate(-3px, -3px); border-color: var(--mint-light); }
+.throw-pick:active:not(:disabled) { box-shadow: none; transform: none; }
+.throw-pick:disabled { cursor: default; opacity: .5; }
+.throw-pick.chosen { opacity: 1; border-color: var(--teal); }
+.throw-tally { margin-top: 1.2rem; font-family: var(--title); font-size: .9rem; letter-spacing: .05em; text-transform: uppercase; color: var(--teal-dark); }
+.throw-shared, .face-shared { margin-top: .2rem; font-size: .75rem; font-style: italic; color: var(--muted); min-height: 1em; }
+.hint-keys { white-space: nowrap; }
+@media (max-width: 600px) { .hint-keys { display: none; } .throw-side { width: 6rem; } .throw-arena { height: 9.5rem; } .throw-pick { width: 4.8rem; } }
+
+/* Punchable face */
+.face-stage { position: relative; width: 12rem; height: 14rem; margin: 1.5rem auto 0; cursor: pointer; outline-offset: 6px; user-select: none; -webkit-tap-highlight-color: transparent; }
+.face-face { position: absolute; inset: 0; background: #1b1b1b; border: 4px solid #5a5a5a; box-shadow: inset 0 0 0 4px #2e2e2e; padding: .6rem; }
+.face-svg { display: block; width: 100%; height: 100%; }
+.face-face.hit { animation: face-hit .5s ease-out; }
+@keyframes face-hit { 0% { transform: translate(18px, 2px) rotate(5deg); } 20% { transform: translate(-6px, 0) rotate(-2deg); } 40% { transform: translate(8px, 0); } 60% { transform: translate(-3px, 0); } 100% { transform: none; } }
+.face-fist { position: absolute; left: 0; top: 50%; width: 6.5rem; margin-top: -3.5rem; margin-left: -9rem; opacity: 0; pointer-events: none; transform: rotate(90deg); transform-origin: 50% 50%; }
+.face-stage.punching .face-fist { animation: fist-punch .7s ease-out; }
+@keyframes fist-punch {
+  0% { opacity: 0; transform: translateX(-60px) rotate(90deg); }
+  20% { opacity: 1; }
+  33% { opacity: 1; transform: translateX(var(--travel)) rotate(90deg); }
+  42% { transform: translateX(calc(var(--travel) - 8px)) rotate(90deg); }
+  65% { opacity: 1; transform: translateX(var(--travel)) rotate(90deg); }
+  90% { opacity: 0; transform: translateX(-60px) rotate(90deg); }
+  100% { opacity: 0; transform: translateX(-60px) rotate(90deg); }
+}
+.face-flash { position: absolute; left: 30%; top: 50%; width: 3rem; height: 3rem; margin: -1.5rem 0 0 -1.5rem; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; }
+.face-stage.punching .face-flash { animation: face-flash .7s ease-out; }
+@keyframes face-flash { 0%, 30% { opacity: 0; transform: scale(.5); } 38% { opacity: .85; transform: scale(1.4); } 60%, 100% { opacity: 0; transform: scale(2.2); } }
+.face-bar { width: 12rem; height: .6rem; margin: .8rem auto 0; background: #1b1b1b; border: 2px solid #5a5a5a; }
+.face-bar i { display: block; height: 100%; width: 100%; background: var(--teal); transition: width .25s ease-out; }
+.face-health { margin-top: .4rem; font-family: var(--title); font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-dark); }
+.face-punches { font-size: .8rem; font-style: italic; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .throw-arena *, .throw-call.slam, .face-face.hit, .face-stage.punching .face-fist, .face-stage.punching .face-flash { animation: none !important; }
+  .face-stage.punching .face-fist { opacity: 0; }
+}
+@media print { .throw, .face-box { display: none; } }

@@ -1,35 +1,25 @@
 ---
 layout: default
 ---
+<article>
+  <header class="post-head">
+    <div class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time> · Rodolfo Caldeira</div>
+    <h1>{{ page.title }}</h1>
+  </header>
 
+  {% if page.videoUrl %}
+  <iframe class="is-youtube" src="{{ page.videoUrl }}" allowfullscreen></iframe>
+  {% endif %}
 
-<div class="post">
+  <div class="post-body">
+    {{ content }}
+  </div>
 
-  <article {% if page.type %} class="{{ page.type }}" {% endif %}>
-      {% if page.videoUrl %}
-          {% if page.title %}
-              <header>
-                  <h1><a href="{{ page.url | prepend: site.baseurl }}">{{ page.title }}</a></h1>
-              </header>
-          {% endif %}
+  <nav class="post-nav" aria-label="More posts">
+    {% if page.previous %}<a class="prev" rel="prev" href="{{ page.previous.url | prepend: site.baseurl }}"><small>← Older</small>{{ page.previous.title }}</a>{% else %}<span></span>{% endif %}
+    {% if page.next %}<a class="next" rel="next" href="{{ page.next.url | prepend: site.baseurl }}"><small>Newer →</small>{{ page.next.title }}</a>{% endif %}
+  </nav>
+  <p class="keys-hint">Tip: use the <kbd>←</kbd> <kbd>→</kbd> keys to move between posts.</p>
 
-          <iframe class="is-youtube"
-                  src="{{ page.videoUrl }}?&amp;fmt=18&amp;rel=0&amp;showinfo=0&amp;autohide=1&amp;hd=1&amp;wmode=transparent"
-                  frameborder="0"
-                  allowfullscreen="true">
-          </iframe>
-      {% else %}
-          <header>
-              <h1><a href="{{ page.url | prepend: site.baseurl }}">{{ page.title }}</a></h1>
-          </header>
-      {% endif %}
-
-      {{ content }}
-  <footer>
-    <time datetime="{{ post.date }}">
-      {{ page.date | date_to_string }}
-    </time>
-  </footer>
-  </article>
-
-</div>
+  {% include throw.html %}
+</article>

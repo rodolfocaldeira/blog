@@ -1,64 +1,13 @@
-<footer>
-    <p>Built with <a href="http://jekyllrb.com/">Jekyll</a>
-        and powered by <a href="https://github.com/rodolfocaldeira/blog">Github</a>.
-        <br>
-        © 2010 - 2013 <strong>Rodolfo Caldeira</strong></p>
-</footer>
+</main>
 
+<footer class="site-footer">
+  <p>Built with <a href="http://jekyllrb.com/">Jekyll</a> and powered by <a href="https://github.com/rodolfocaldeira/blog">Github</a>.<br>
+  © 2010 - {{ site.time | date: '%Y' }} <strong>Rodolfo Caldeira</strong></p>
+</footer>
 </div>
 
-<script>
-    window.onload = function() {
-        document.body.className="";
-    };
-
-    (function() {
-        var articlesNodeList = document.querySelectorAll('article');
-        var articlesArray = Array.prototype.slice.call(articlesNodeList);
-        var len = articlesArray.length;
-        var notExpandedCount = 0;
-        var articles = [];
-        var i;
-
-        // filter and remove all video posts
-        for(i = 0; i < len; i++) {
-
-            if(articlesArray[i].className === 'l-expanded') {
-                if(notExpandedCount % 2 !== 0) {
-                    articlesArray[i].className = '';
-                }
-                else {
-                    notExpandedCount = 0;
-                }
-            }
-
-            if(articlesArray[i].className !== 'l-expanded') {
-                notExpandedCount++;
-                articles.push(articlesArray[i]);
-            }
-
-        }
-
-        len = articles.length;
-        for(i = 0; i < len; i++) {
-
-            if(i % 2 !== 0) {
-                articles[i].className = 'l-col2';
-            }
-        }
-
-
-    })();
-
-    var _gaq=[
-        ['_setDomainName', 'rodolfocaldeira.com'],
-        ['_setAccount','UA-19865012-1'],
-        ['_trackPageview']
-    ];
-    (function(d,t){var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
-        g.src=('https:'==location.protocol?'//ssl':'//www')+'.google-analytics.com/ga.js';
-        s.parentNode.insertBefore(g,s)}(document,'script'));
-</script>
-
+<script src="{{ site.baseurl }}/js/doom-fire.js"></script>
+{% if page.layout == 'post' %}<script src="{{ site.baseurl }}/js/keynav.js"></script>{% endif %}
+{% if page.layout == 'post' or page.play %}<script src="{{ site.baseurl }}/js/play.js"></script>{% endif %}
 </body>
 </html>

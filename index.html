@@ -1,55 +1,18 @@
 ---
 layout: default
+title: Blog
 ---
-
-
-<div class="articles-list">
-{% for post in site.posts  %}
-
-    <article {% if post.type %} class="{{ post.type }}" {% endif %}>
-
-      <a href="{{ post.url | prepend: site.baseurl }}">
-
-        {% if post.videoUrl %}
-
-          {% if post.title != "" %}
-              <header>
-                  <h2>{{ post.title }}</h2>
-              </header>
-          {% endif %}
-
-          <iframe class="is-youtube"
-              src="{{ post.videoUrl }}?&amp;fmt=18&amp;rel=0&amp;showinfo=0&amp;autohide=1&amp;hd=1&amp;wmode=transparent"
-              frameborder="0"
-              allowfullscreen="true">
-          </iframe>
-        {% else %}
-          <header>
-            <h2>{{ post.title }}</h2>
-          </header>
-        {% endif %}
-
-        <p>{{ post.excerpt }}</p>
-        <footer>
-            <time datetime="{{ post.date | date_to_xmlschema }}">
-                {{ post.date | date_to_string }}
-            </time>
-        </footer>
-
-      </a>
-    </article>
+{% assign years = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+{% for year in years %}
+<h2 class="year-heading">{{ year.name }}</h2>
+<ul class="post-list">
+  {% for post in year.items %}
+  <li>
+    <a href="{{ post.url | prepend: site.baseurl }}">
+      <span class="date">{{ post.date | date: "%B %-d, %Y" }}</span>
+      <span class="title">{{ post.title }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
 {% endfor %}
-</div>
-
-
-
-
-<!--<article id="about" class="is-about-me l-expanded">-->
-    <!--<header>-->
-        <!--<h2>ABOUT</h2>-->
-    <!--</header>-->
-    <!--<img src="{{ site.baseurl }}/assets/img/rodolfo-caldeira-at-constancia.jpg" alt="Picture of Rodolfo Caldeira at Constância, Portugal.">-->
-
-    <!--<p>Hi, I'm Rodolfo Caldeira. I'm a passionate developer and occasional pixel pusher. I work at <a href="http://iqcontent.com">iQ Content</a> and live in <del>sunny Portugal</del> Ireland.</p>-->
-    <!--<p>Feel free to follow me on <a href="http://twitter.com/rodolfocaldeira" title="Follow me on Twitter">Twitter</a> or to check my profile on <a href="http://www.linkedin.com/in/rodolfocaldeira" title="Get in touch on Linkedin">Linkedin</a>.</p>-->
-<!--</article>-->

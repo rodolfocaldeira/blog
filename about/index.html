@@ -1,25 +1,28 @@
 ---
 layout: default
-title: about
+title: About
+play: true
 ---
+<article class="about">
+  <header class="post-head"><h1>About</h1></header>
+  <div class="post-body">
+    <img src="{{ site.baseurl }}/assets/img/rodolfo-caldeira-at-constancia.jpg" alt="Rodolfo Caldeira at Constância, Portugal.">
+    <p>Hi, I'm Rodolfo Caldeira. I'm a developer and occasional pixel pusher, born in Portugal and living in Ireland.</p>
+    <p>This blog is where I keep notes on the web things I find interesting: CSS, JavaScript, tools and the odd film or talk. Most of it is from 2012 to 2015, and I left it up because it still makes me smile.</p>
+    <p>You can find me on <a href="https://github.com/rodolfocaldeira">GitHub</a> or <a href="http://www.linkedin.com/in/rodolfocaldeira">LinkedIn</a>, or see what else I'm up to at <a href="https://rodolfocaldeira.com/">rodolfocaldeira.com</a>.</p>
+  </div>
 
-
-<div class="post">
-  <article class="is-about-me l-expanded">
-    <header>
-      <h1>ABOUT</h1>
-    </header>
-    <img src="{{ site.baseurl }}/assets/img/rodolfo-caldeira-at-constancia.jpg" alt="Picture of Rodolfo Caldeira at Constância, Portugal.">
-
-    <p>Hi, I'm Rodolfo Caldeira. I'm a passionate developer and occasional pixel pusher.
-      I work at <del><a href="http://iqcontent.com">iQ Content</a></del> and live in
-      <del>sunny Portugal</del>
-      lovely Ireland.
-    </p>
-
-    <p>Feel free to follow me on
-      <a href="http://twitter.com/rodolfocaldeira" title="Follow me on Twitter">Twitter</a> or to check my profile on
-      <a href="http://www.linkedin.com/in/rodolfocaldeira" title="Get in touch on Linkedin">Linkedin</a>.
-    </p>
-  </article>
-</div>
+  <section class="face-box" data-api="{{ site.play_api }}">
+    <h2>Had enough of me?</h2>
+    <p class="face-sub">Go on, punch it. Click the face, or press <kbd>F</kbd>.</p>
+    <div class="face-stage" role="button" tabindex="0" aria-label="Punch the face">
+      <div class="face-face"></div>
+      <div class="face-fist" aria-hidden="true"></div>
+      <div class="face-flash" aria-hidden="true"></div>
+    </div>
+    <div class="face-bar" aria-hidden="true"><i></i></div>
+    <p class="face-health"></p>
+    <p class="face-punches"></p>
+    <p class="face-shared"></p>
+  </section>
+</article>
