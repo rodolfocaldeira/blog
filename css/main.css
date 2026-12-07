@@ -16,6 +16,7 @@
   --teal-glow: 70, 200, 205;
   --logo-a: #2f7f84; --logo-b: #53b9be;
   --body-bg: #2d7c80;
+  --cuff-b: #333; --frame: #5a5a5a; --frame-in: #2e2e2e;
   --mint: #3a9ba0;        /* logo tile, hover accents: the home page's blue-teal */
   --mint-light: #5cc4c9;
   --ink: #333;
@@ -44,6 +45,7 @@ html[data-theme="dark"] {
   --kbd-bg: #1c3236; --kbd-border: #355055;
   --teal: #55b8bd; --teal-dark: #8fd6d9; --bar: #0a1a1c;
   --body-bg: #4f7c80;
+  --cuff-b: #6f8f92; --frame: #3f7479; --frame-in: #1c3a3e;
 }
 html[data-theme="purple"] {
   color-scheme: dark;
@@ -54,6 +56,7 @@ html[data-theme="purple"] {
   --teal-glow: 160, 110, 255; --mint: #8f6df0; --mint-light: #b79cff;
   --logo-a: #5a3fae; --logo-b: #9170f0;
   --body-bg: #6a58a0;
+  --cuff-b: #7d70b0; --frame: #7a5fd0; --frame-in: #2d2250;
 }
 html[data-theme="doom"] {
   color-scheme: dark;
@@ -64,6 +67,7 @@ html[data-theme="doom"] {
   --teal-glow: 255, 110, 30; --mint: #e0521a; --mint-light: #ff9a4d;
   --logo-a: #a81e0c; --logo-b: #ff7a1a;
   --body-bg: #8a4a30;
+  --cuff-b: #a8663f; --frame: #c4501c; --frame-in: #4a1e10;
 }
 html[data-theme="dark"] body, html[data-theme="purple"] body, html[data-theme="doom"] body { background-color: var(--body-bg); background-blend-mode: multiply; }
 html[data-theme="dark"] .container, html[data-theme="purple"] .container, html[data-theme="doom"] .container { background: var(--paper); box-shadow: 0 0 80px rgba(var(--teal-glow), .35), 1px 1px 5px 1px #000; }

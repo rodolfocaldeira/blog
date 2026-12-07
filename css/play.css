@@ -43,7 +43,7 @@
 
 /* Punchable face */
 .face-stage { position: relative; width: 12rem; height: 14rem; margin: 1.5rem auto 0; cursor: pointer; outline-offset: 6px; user-select: none; -webkit-tap-highlight-color: transparent; }
-.face-face { position: absolute; inset: 0; background: #1b1b1b; border: 4px solid #5a5a5a; box-shadow: inset 0 0 0 4px #2e2e2e; padding: .6rem; }
+.face-face { position: absolute; inset: 0; background: #1b1b1b; border: 4px solid var(--frame); box-shadow: inset 0 0 0 4px var(--frame-in); padding: .6rem; }
 .face-svg { display: block; width: 100%; height: 100%; }
 .face-face.hit { animation: face-hit .3s ease-out; }
 @keyframes face-hit { 0% { transform: translate(var(--kx, 18px), var(--ky, 0)) rotate(var(--kr, 5deg)); } 20% { transform: translate(calc(var(--kx, 18px) * -.3), calc(var(--ky, 0) * -.3)) rotate(calc(var(--kr, 5deg) * -.4)); } 40% { transform: translate(calc(var(--kx, 18px) * .4), calc(var(--ky, 0) * .4)); } 60% { transform: translate(calc(var(--kx, 18px) * -.15), calc(var(--ky, 0) * -.15)); } 100% { transform: none; } }
@@ -66,7 +66,7 @@
   38% { opacity: .85; transform: translate(var(--fx), var(--fy)) scale(1.4); }
   60%, 100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(2.2); }
 }
-.face-bar { width: 12rem; height: .6rem; margin: .8rem auto 0; background: #1b1b1b; border: 2px solid #5a5a5a; }
+.face-bar { width: 12rem; height: .6rem; margin: .8rem auto 0; background: #1b1b1b; border: 2px solid var(--frame); }
 .face-bar i { display: block; height: 100%; width: 100%; background: var(--teal); transition: width .25s ease-out; }
 .face-health { margin-top: .4rem; font-family: var(--title); font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-dark); }
 .face-punches { font-size: .8rem; font-style: italic; color: var(--muted); }

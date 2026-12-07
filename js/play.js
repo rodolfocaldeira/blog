@@ -23,7 +23,7 @@
     function outlined(sh) { return '<g fill="' + INK + '" stroke="' + INK + '" stroke-width="10" stroke-linejoin="round">' + sh + '</g><g fill="#fff">' + sh + '</g>'; }
     function shaded(id) { return '<rect x="-10" y="0" width="140" height="160" fill="url(#' + u + 'd)" mask="url(#' + u + 'm)" clip-path="url(#' + id + ')"/>'; }
     function lines(arr) { return '<g fill="none" stroke="' + INK + '" stroke-width="4.5" stroke-linecap="round">' + arr.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g>'; }
-    function cuff(x) { return '<rect x="' + x + '" y="112" width="66" height="44" rx="6" fill="' + cuffColor + '" stroke="' + INK + '" stroke-width="5"/>'; }
+    function cuff(x) { return '<rect x="' + x + '" y="112" width="66" height="44" rx="6" style="fill:' + cuffColor + '" stroke="' + INK + '" stroke-width="5"/>'; }
     var defs = '<defs><pattern id="' + u + 'd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.05" fill="' + INK + '"/><circle cx="4.5" cy="4.5" r="1.05" fill="' + INK + '"/></pattern>' +
       '<linearGradient id="' + u + 'g" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0.45" stop-color="#fff" stop-opacity="0"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff"/></linearGradient>' +
       '<mask id="' + u + 'm" maskUnits="userSpaceOnUse" x="-10" y="0" width="140" height="160"><rect x="-10" y="0" width="140" height="160" fill="url(#' + u + 'g)"/></mask>' +
@@ -72,7 +72,7 @@
     var tally = store('throw:tally') || { w: 0, l: 0, d: 0 };
     var busy = false, timers = [];
 
-    function setHands(a, b) { you.innerHTML = hand(a, '#3a9ba0'); blog.innerHTML = hand(b, '#333'); }
+    function setHands(a, b) { you.innerHTML = hand(a, 'var(--mint)'); blog.innerHTML = hand(b, 'var(--cuff-b)'); }
     function showTally() { tallyEl.textContent = 'You ' + tally.w + ' · Blog ' + tally.l + ' · Draws ' + tally.d; }
     function say(text, cls) { call.textContent = text; call.className = 'throw-call ' + (cls || ''); restart(call, 'slam'); }
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
@@ -104,7 +104,7 @@
     }
 
     picks.forEach(function (b) {
-      b.innerHTML = '<span class="pick-hand">' + hand(b.dataset.kind, '#3a9ba0') + '</span><span class="pick-label">' + b.dataset.kind + '</span>';
+      b.innerHTML = '<span class="pick-hand">' + hand(b.dataset.kind, 'var(--mint)') + '</span><span class="pick-label">' + b.dataset.kind + '</span>';
       b.addEventListener('click', function () { play(b.dataset.kind); });
     });
     document.addEventListener('keydown', function (e) {
@@ -191,7 +191,7 @@
     var counter = Counter(root.getAttribute('data-api'), 'face');
     var hp = 100, level = 0, look = 0, punches = store('face:punches') || 0, dead = false, lastPunch = 0, calmTimer = null, pending = 0, flushTimer = null;
     var soundOn = store('face:sound') !== false;
-    fist.innerHTML = hand('rock', '#3a9ba0');
+    fist.innerHTML = hand('rock', 'var(--mint)');
 
     function draw(state, grin) { faceEl.innerHTML = face(state || 'idle', look, level, grin); }
     function showStats() {
