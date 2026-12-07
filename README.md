@@ -9,6 +9,7 @@ Built with [Jekyll](http://jekyllrb.com/) and published by GitHub Pages
 ## What's in it
 
 - **Design (2026-12):** Homestead titles, Georgia text, the teal of rodolfocaldeira.com, a white "paper" on the pixel-texture background, and the Doom fire behind it (`js/doom-fire.js`, copied from the main site; it ignites under the cursor and when you hover the logo, and keeps burning on resize). Layout idea from retro.simplebits.com: a year-grouped list on the home page.
+- **Dark mode and fire switch**, round buttons in the top-right corner of every page (`js/controls.js`, markup in `_includes/header.html`). Dark mode follows the system until you click; the choice is saved in `localStorage` (`blog:theme`, `blog:fire`) and applies on every page. A tiny inline script in the head applies it before first paint, so there is no flash. Turning the fire off hides the canvas and stops the animation loop. Dark colours are CSS variables under `html[data-theme="dark"]` in `css/main.css`; code blocks are inverted with a CSS filter.
 - **Older / newer links** at the end of every post, and the **Left / Right arrow keys** move between posts (`js/keynav.js`).
 - **Throw down:** a rock-paper-scissors game at the end of every post (keys **R**, **P**, **S**), using the hands from my Throw Down game (`_includes/throw.html`, `js/play.js`, `css/play.css`).
 - **Punchable face** on the About page (key **F**, hold it to punch fast; synthesised sounds with an on/off button): original pixel art in the Doom status-bar style.
@@ -21,7 +22,7 @@ Built with [Jekyll](http://jekyllrb.com/) and published by GitHub Pages
 | `_layouts/`, `_includes/` | page templates; `throw.html` is the game |
 | `index.html`, `about/` | home list and About page (About has `play: true` to load the games) |
 | `css/main.css`, `css/play.css`, `css/syntax.css` | styles (syntax = Rouge code colours) |
-| `js/doom-fire.js`, `js/keynav.js`, `js/play.js` | fire, arrow keys, games |
+| `js/doom-fire.js`, `js/controls.js`, `js/keynav.js`, `js/play.js` | fire, dark/fire switches, arrow keys, games |
 | `fonts/homestead/` | the Homestead web fonts |
 | `assets/img/` | textures and the About photo |
 | `_worker/` | the counter Worker (not published by Jekyll: folders starting with `_` are skipped) |
@@ -43,7 +44,7 @@ Jekyll isn't installed on this Mac, so I run it in a container. OrbStack provide
 4. After changing `_config.yml`, restart: `docker restart blog-preview`.
 5. Look at the logs: `docker logs blog-preview`. Stop and remove: `docker rm -f blog-preview`.
 
-Things to check by hand: the home list, a post (older / newer links, **Left** and **Right** keys, a throw with **R**, **P** or **S**), the About page (**F** punches the face), a phone-width window, and the page with "reduce motion" on. The first run pulls the image (a few hundred MB).
+Things to check by hand: the home list, a post (older / newer links, **Left** and **Right** keys, a throw with **R**, **P** or **S**), the About page (**F** punches the face), a phone-width window, the dark mode and fire switches (reload and move between pages to check they persist; clear with `localStorage.clear()` in the console), and the page with "reduce motion" on. The first run pulls the image (a few hundred MB).
 
 `localhost:4000` is allowed by the Worker, so shared counts work from the local preview too. Test throws and punches are real and add to the counts; delete them with the commands below if you care.
 

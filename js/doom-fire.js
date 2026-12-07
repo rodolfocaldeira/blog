@@ -29,6 +29,8 @@
   }
 
   var cols, rows, heat, img, px, last = 0;
+  var enabled = document.documentElement.getAttribute('data-fire') !== 'off';
+  var running = false;
 
   // Resizing keeps the fire burning: the old heat grid is copied into the new one,
   // anchored to the bottom-left, and any new cells at the bottom get fuel.
@@ -76,6 +78,7 @@
   }
 
   function frame(now) {
+    if (!enabled) { running = false; return; }
     window.requestAnimationFrame(frame);
     if (now - last < FRAME_MS) return;
     last = now;
@@ -85,6 +88,7 @@
 
   // Set a disc of cells on fire (the cursor does it, so does hovering the logo)
   function ignite(px, py, R) {
+    if (!enabled) return;
     var cx = Math.floor(px / CELL), cy = Math.floor(py / CELL);
     for (var dy = -R; dy <= R; dy++) {
       for (var dx = -R; dx <= R; dx++) {
@@ -99,6 +103,10 @@
   // Other scripts (the games) can feed the fire: doomFire.burst(strength 1..3)
   window.doomFire = {
     ignite: ignite,
+    setEnabled: function (on) {
+      enabled = on;
+      if (on && !reduced && !running) { running = true; last = 0; window.requestAnimationFrame(frame); }
+    },
     burst: function (strength) {
       var n = 4 + (strength || 1) * 5;
       for (var i = 0; i < n; i++) ignite(Math.random() * window.innerWidth, window.innerHeight - 10 - Math.random() * 60 * (strength || 1), 4 + (strength || 1) * 2);
@@ -116,5 +124,5 @@
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 60); });
 
   resize();
-  if (!reduced) window.requestAnimationFrame(frame);
+  if (!reduced && enabled) { running = true; window.requestAnimationFrame(frame); }
 })();

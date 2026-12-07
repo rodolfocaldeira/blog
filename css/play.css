@@ -29,7 +29,7 @@
 
 /* Picks */
 .throw-picks { display: flex; justify-content: center; gap: .9rem; margin-top: .8rem; }
-.throw-pick { display: flex; flex-direction: column; align-items: center; gap: .15rem; width: 5.6rem; padding: .5rem .4rem .45rem; background: rgba(255,255,255,.7); border: 2px solid var(--rule); cursor: pointer; font: inherit; color: var(--ink); transition: box-shadow .12s ease-out, transform .12s ease-out, border-color .12s; }
+.throw-pick { display: flex; flex-direction: column; align-items: center; gap: .15rem; width: 5.6rem; padding: .5rem .4rem .45rem; background: var(--card); border: 2px solid var(--rule); cursor: pointer; font: inherit; color: var(--ink); transition: box-shadow .12s ease-out, transform .12s ease-out, border-color .12s; }
 .throw-pick .pick-hand { width: 2.6rem; display: block; }
 .throw-pick .pick-label { font-family: var(--title); text-transform: uppercase; font-size: .85rem; letter-spacing: .04em; }
 .throw-pick:hover:not(:disabled), .throw-pick:focus-visible { box-shadow: 5px 6px 0 0 var(--mint); transform: translate(-3px, -3px); border-color: var(--mint-light); }

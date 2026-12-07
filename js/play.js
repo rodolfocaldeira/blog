@@ -128,7 +128,7 @@
     s += rect(4, 26, 16, 2, SKIN_D);               // chin shade
     s += rect(2, 2, 20, 4, HAIR) + rect(2, 6, 3, 6, HAIR) + rect(19, 6, 3, 6, HAIR) + rect(5, 6, 14, 1, HAIR); // hair + sideburns
     s += rect(11, 14, 2, 5, SKIN_D) + rect(10, 18, 4, 1, SKIN_D);                 // nose
-    s += rect(8, 18, 1, 1, '#4a2a16');                                            // square mole, left of the nose base
+    s += rect(15, 18, 1, 1, '#4a2a16');                                           // square mole, right of the nose base
     var angry = state === 'ouch' ? 1 : 0;
     s += rect(5, 8 + angry, 5, 1, HAIR) + rect(14, 8 + angry, 5, 1, HAIR);        // brows
     if (state === 'dead') {
