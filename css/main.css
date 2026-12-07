@@ -14,6 +14,8 @@
   --teal: #368b8f;        /* rodolfocaldeira.com */
   --teal-dark: #215557;
   --teal-glow: 70, 200, 205;
+  --logo-a: #2f7f84; --logo-b: #53b9be;
+  --body-bg: #2d7c80;
   --mint: #3a9ba0;        /* logo tile, hover accents: the home page's blue-teal */
   --mint-light: #5cc4c9;
   --ink: #333;
@@ -33,26 +35,50 @@
   --text: Georgia, "Times New Roman", serif;
 }
 
-/* Dark mode: html[data-theme="dark"], set by js/controls.js (and an inline script in the head) */
+/* Colour schemes: light (default), dark, purple, doom. html[data-theme], set by js/controls.js (and an inline script in the head).
+   Dark, purple and doom share the dark rules below and only change the variables. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --ink: #e4efef; --strong: #fff; --quote: #a9bdbe; --muted: #8aa3a4; --rule: #2a3d40;
   --paper: #13252a; --card: rgba(255,255,255,.05); --code-bg: #0d1c1f;
   --kbd-bg: #1c3236; --kbd-border: #355055;
   --teal: #55b8bd; --teal-dark: #8fd6d9; --bar: #0a1a1c;
+  --body-bg: #4f7c80;
 }
-html[data-theme="dark"] body { background-color: #4f7c80; background-blend-mode: multiply; }
-html[data-theme="dark"] .container { background: var(--paper); box-shadow: 0 0 80px rgba(var(--teal-glow), .35), 1px 1px 5px 1px #000; }
-html[data-theme="dark"] .logo a:hover { color: #1e1e24; }
-html[data-theme="dark"] .highlight { filter: invert(.9) hue-rotate(180deg); }
-html[data-theme="dark"] .highlight pre, html[data-theme="dark"] .highlight code { color: #222; }
-html[data-theme="dark"] .post-body img { filter: brightness(.88); }
+html[data-theme="purple"] {
+  color-scheme: dark;
+  --ink: #ece6fa; --strong: #fff; --quote: #c4b8e3; --muted: #a799c9; --rule: #382c58;
+  --paper: #1f1733; --card: rgba(255,255,255,.05); --code-bg: #170f28;
+  --kbd-bg: #2a2045; --kbd-border: #4a3b78;
+  --teal: #b79cff; --teal-dark: #d7c6ff; --bar: #120d20;
+  --teal-glow: 160, 110, 255; --mint: #8f6df0; --mint-light: #b79cff;
+  --logo-a: #5a3fae; --logo-b: #9170f0;
+  --body-bg: #6a58a0;
+}
+html[data-theme="doom"] {
+  color-scheme: dark;
+  --ink: #f3e6dc; --strong: #fff; --quote: #d6b9aa; --muted: #b58f80; --rule: #43201a;
+  --paper: #1a0d0a; --card: rgba(255,255,255,.05); --code-bg: #120807;
+  --kbd-bg: #2e1612; --kbd-border: #5a2a1c;
+  --teal: #ff7a2f; --teal-dark: #ffb347; --bar: #0e0504;
+  --teal-glow: 255, 110, 30; --mint: #e0521a; --mint-light: #ff9a4d;
+  --logo-a: #a81e0c; --logo-b: #ff7a1a;
+  --body-bg: #8a4a30;
+}
+html[data-theme="dark"] body, html[data-theme="purple"] body, html[data-theme="doom"] body { background-color: var(--body-bg); background-blend-mode: multiply; }
+html[data-theme="dark"] .container, html[data-theme="purple"] .container, html[data-theme="doom"] .container { background: var(--paper); box-shadow: 0 0 80px rgba(var(--teal-glow), .35), 1px 1px 5px 1px #000; }
+html[data-theme="dark"] .logo a:hover, html[data-theme="purple"] .logo a:hover, html[data-theme="doom"] .logo a:hover { color: #1e1e24; }
+html[data-theme="dark"] .highlight, html[data-theme="purple"] .highlight, html[data-theme="doom"] .highlight { filter: invert(.9) hue-rotate(180deg); }
+html[data-theme="dark"] .highlight pre, html[data-theme="dark"] .highlight code,
+html[data-theme="purple"] .highlight pre, html[data-theme="purple"] .highlight code,
+html[data-theme="doom"] .highlight pre, html[data-theme="doom"] .highlight code { color: #222; }
+html[data-theme="dark"] .post-body img, html[data-theme="purple"] .post-body img, html[data-theme="doom"] .post-body img { filter: brightness(.88); }
 
 html { font-size: 18px; -webkit-text-size-adjust: 100%; }
 @media (max-width: 600px) { html { font-size: 16px; } }
 
 body {
-  background: #2d7c80 url("../assets/img/bg-cloud-impressions.png");
+  background: var(--body-bg) url("../assets/img/bg-cloud-impressions.png");
   color: var(--ink);
   font-family: var(--text);
   line-height: 1.65;
@@ -87,10 +113,19 @@ a:hover, a:focus-visible { color: var(--ink); }
   display: inline-flex; align-items: center; justify-content: center;
   width: 7.5rem; height: 7.5rem;
   font-family: var(--inline); font-weight: normal; font-style: normal; font-size: 5.6rem; line-height: 1; color: #fff;
-  background: linear-gradient(45deg, #2f7f84 0%, #53b9be 50%, #2f7f84 50%, #53b9be 100%);
+  background: linear-gradient(45deg, var(--logo-a) 0%, var(--logo-b) 50%, var(--logo-a) 50%, var(--logo-b) 100%);
   padding: .08em 0 0 .02em;
   box-shadow: 0 0 0 0 rgba(var(--teal-glow), 0);
   transition: color .5s ease-in-out, box-shadow .5s ease-in-out, transform .5s ease-in-out;
+}
+/* Christmas hat on the corner of the tile */
+.logo a { position: relative; }
+.logo a::after {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  width: 8.6rem; height: 6.66rem; left: -1.15rem; top: -3.35rem;
+  background: url("../assets/img/santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-4deg); transform-origin: 50% 90%;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.35));
 }
 .logo a:hover { color: var(--ink); box-shadow: 0 0 40px rgba(var(--teal-glow), .8); transform: translateY(-2px); }
 
@@ -174,9 +209,11 @@ kbd { border: 1px solid var(--kbd-border); border-bottom-width: 2px; border-radi
 .controls button { width: 2.2rem; height: 2.2rem; display: flex; align-items: center; justify-content: center; padding: 0; color: var(--teal); background: var(--paper); border: 2px solid var(--rule); border-radius: 50%; cursor: pointer; box-shadow: 0 0 14px rgba(var(--teal-glow), .35); transition: color .2s, border-color .2s, transform .12s; }
 .controls button:hover { color: var(--ink); border-color: var(--mint-light); transform: translateY(-1px); }
 .controls svg { width: 1.15rem; height: 1.15rem; display: block; }
-.controls .sun { display: none; }
+.controls .sun, .controls .palette { display: none; }
 html[data-theme="dark"] .controls .sun { display: block; }
 html[data-theme="dark"] .controls .moon { display: none; }
+html[data-theme="purple"] .controls .palette, html[data-theme="doom"] .controls .palette { display: block; }
+html[data-theme="purple"] .controls .moon, html[data-theme="doom"] .controls .moon { display: none; }
 .controls .slash { display: none; }
 html[data-fire="off"] .controls .slash { display: block; }
 html[data-fire="off"] #fire { display: none; }
