@@ -108,7 +108,7 @@ a:hover, a:focus-visible { color: var(--ink); }
 :focus-visible { outline: 2px dashed var(--teal); outline-offset: 3px; }
 
 /* Logo tile: the diagonal runs corner to corner (top-left to bottom-right), exactly through the centre */
-.logo { text-align: center; margin: .5rem 0 1.75rem; }
+.logo { text-align: center; margin: 4rem 0 1.75rem; }
 .logo a {
   display: inline-flex; align-items: center; justify-content: center;
   width: 7.5rem; height: 7.5rem;
@@ -122,9 +122,8 @@ a:hover, a:focus-visible { color: var(--ink); }
 .logo a { position: relative; }
 .logo a::after {
   content: ""; position: absolute; z-index: 1; pointer-events: none;
-  width: 8.6rem; height: 6.66rem; left: -1.15rem; top: -3.35rem;
+  width: 11rem; height: 8.52rem; left: -.25rem; top: -3.65rem;
   background: url("../assets/img/santa-hat.svg") center / contain no-repeat;
-  transform: rotate(-4deg); transform-origin: 50% 90%;
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.35));
 }
 .logo a:hover { color: var(--ink); box-shadow: 0 0 40px rgba(var(--teal-glow), .8); transform: translateY(-2px); }
