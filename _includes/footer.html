@@ -8,7 +8,7 @@
 
 <script src="{{ site.baseurl }}/js/doom-fire.js?v={{ site.time | date: "%s" }}"></script>
 <script src="{{ site.baseurl }}/js/controls.js?v={{ site.time | date: "%s" }}"></script>
-<script src="{{ site.baseurl }}/js/shotgun.js?v={{ site.time | date: "%s" }}"></script>
+{% if page.uzi %}<script src="{{ site.baseurl }}/js/uzi.js?v={{ site.time | date: "%s" }}"></script>{% else %}<script src="{{ site.baseurl }}/js/shotgun.js?v={{ site.time | date: "%s" }}"></script>{% endif %}
 {% if page.layout == 'post' %}<script src="{{ site.baseurl }}/js/keynav.js?v={{ site.time | date: "%s" }}"></script>{% endif %}
 {% if page.layout == 'post' or page.play %}<script src="{{ site.baseurl }}/js/play.js?v={{ site.time | date: "%s" }}"></script>{% endif %}
 </body>
