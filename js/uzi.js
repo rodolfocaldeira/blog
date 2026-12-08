@@ -9,13 +9,12 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CELL = 6, MARGIN = 120, GAP = 62;                       // GAP: ms between shots (the two guns take turns)
   var aimX = window.innerWidth / 2, aimY = window.innerHeight / 3;
-  var mode = 'uzi', last = 0, firing = false, turn = 0, timer = null, burst = 0;
+  var mode = 'off', last = 0, firing = false, turn = 0, timer = null, burst = 0;
   var parts = [], bullets = [], looping = false;
   var holes = [], mask = null, mw = 0, mh = 0, maskBusy = false, maskDone = 0, maskURL = null;
   var soundOn = true, actx = null, noiseBuf = null;
   try { soundOn = localStorage.getItem('blog:gunsound') !== 'off'; } catch (e) {}
 
-  document.body.classList.add('uzi-on');
   var fx = document.createElement('canvas');
   fx.className = 'uzi-fx'; fx.setAttribute('aria-hidden', 'true');
   document.body.appendChild(fx);
@@ -60,19 +59,21 @@
   soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem('blog:gunsound', soundOn ? 'on' : 'off'); } catch (e) {} showSound(); });
   hud.querySelector('.uzi-repair').addEventListener('click', repair);
   var weaponBtn = document.getElementById('shotgun-toggle');
+  var NAMES = { shotgun: 'Shotgun', uzi: 'Uzis', off: 'Off' };
+  var NEXT = { off: 'shotgun', shotgun: 'uzi', uzi: 'off' };       // the button: off, shotgun, Uzis, off ...
   function setMode(m) {
     mode = m; stop();
-    document.body.classList.toggle('weapon-shotgun', m === 'shotgun');
+    var b = document.body.classList;
+    b.toggle('weapon-shotgun', m === 'shotgun'); b.toggle('weapon-uzi', m === 'uzi'); b.toggle('uzi-on', m !== 'off');
     if (weaponBtn) {
-      var next = m === 'uzi' ? 'shotgun' : 'Uzis';
-      weaponBtn.setAttribute('aria-pressed', 'true');
-      weaponBtn.title = (m === 'uzi' ? 'Uzis' : 'Shotgun') + ' (click for ' + next + ')';
-      weaponBtn.setAttribute('aria-label', 'Weapon: ' + (m === 'uzi' ? 'Uzis' : 'shotgun') + '. Switch to ' + next);
+      weaponBtn.setAttribute('aria-pressed', String(m !== 'off'));
+      weaponBtn.title = NAMES[m] + ' (click for ' + NAMES[NEXT[m]].toLowerCase() + ')';
+      weaponBtn.setAttribute('aria-label', 'Weapon: ' + NAMES[m].toLowerCase() + '. Switch to ' + NAMES[NEXT[m]].toLowerCase());
     }
     aim();
   }
-  if (weaponBtn) weaponBtn.addEventListener('click', function () { setMode(mode === 'uzi' ? 'shotgun' : 'uzi'); });
-  showSound(); setMode('uzi');
+  if (weaponBtn) weaponBtn.addEventListener('click', function () { setMode(NEXT[mode]); });
+  showSound(); setMode('off');
 
   /* ---------- Guns: positions, aim, muzzle ---------- */
   function place() {
@@ -107,7 +108,7 @@
   function overUi(t) { return t && t.closest && t.closest('a, button, .controls, .uzi-hud'); }
   window.addEventListener('pointermove', function (e) { aimX = e.clientX; aimY = e.clientY; aim(); }, { passive: true });
   window.addEventListener('pointerdown', function (e) {
-    if (overUi(e.target) || e.button > 0) return;
+    if (mode === 'off' || overUi(e.target) || e.button > 0) return;
     e.preventDefault();
     aimX = e.clientX; aimY = e.clientY; aim();
     start();
@@ -116,15 +117,15 @@
   window.addEventListener('pointercancel', stop, true);
   window.addEventListener('blur', stop);
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { document.body.classList.toggle('uzi-off'); stop(); return; }
+    if (e.key === 'Escape') { setMode('off'); return; }
     if (e.key === '1') { setMode('uzi'); return; }
     if (e.key === '2') { setMode('shotgun'); return; }
-    if (e.key === ' ' && !overUi(e.target) && !document.body.classList.contains('uzi-off')) { e.preventDefault(); start(); }
+    if (e.key === ' ' && mode !== 'off' && !overUi(e.target)) { e.preventDefault(); start(); }
   });
   window.addEventListener('keyup', function (e) { if (e.key === ' ') stop(); });
 
   function start() {
-    if (firing || document.body.classList.contains('uzi-off')) return;
+    if (firing || mode === 'off') return;
     firing = true; burst = 0; document.body.classList.add('uzi-down');
     if (mode === 'shotgun') { blastShot(); return; }
     fire(); timer = setInterval(fire, GAP);
