@@ -9,7 +9,7 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CELL = 6, MARGIN = 120, GAP = 62;                       // GAP: ms between shots (the two guns take turns)
   var aimX = window.innerWidth / 2, aimY = window.innerHeight / 3;
-  var mode = 'off', last = 0, firing = false, turn = 0, timer = null, burst = 0;
+  var mode = 'uzi', last = 0, firing = false, turn = 0, timer = null, burst = 0;
   var parts = [], bullets = [], looping = false;
   var holes = [], mask = null, mw = 0, mh = 0, maskBusy = false, maskDone = 0, maskURL = null;
   var soundOn = true, actx = null, noiseBuf = null;
@@ -60,7 +60,7 @@
   hud.querySelector('.uzi-repair').addEventListener('click', repair);
   var weaponBtn = document.getElementById('shotgun-toggle');
   var NAMES = { shotgun: 'Shotgun', uzi: 'Uzis', off: 'Off' };
-  var NEXT = { off: 'shotgun', shotgun: 'uzi', uzi: 'off' };       // the button: off, shotgun, Uzis, off ...
+  var NEXT = { uzi: 'shotgun', shotgun: 'off', off: 'uzi' };       // the button: Uzis (the start), shotgun, off, Uzis ...
   function setMode(m) {
     mode = m; stop();
     var b = document.body.classList;
@@ -73,7 +73,7 @@
     aim();
   }
   if (weaponBtn) weaponBtn.addEventListener('click', function () { setMode(NEXT[mode]); });
-  showSound(); setMode('off');
+  showSound(); setMode('uzi');
 
   /* ---------- Guns: positions, aim, muzzle ---------- */
   function place() {
