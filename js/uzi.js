@@ -105,7 +105,7 @@
   window.addEventListener('resize', sizeFx);
 
   /* ---------- Input ---------- */
-  function overUi(t) { return t && t.closest && t.closest('a, button, .controls, .uzi-hud'); }
+  function overUi(t) { return t && t.closest && t.closest('.controls, .uzi-hud'); }
   window.addEventListener('pointermove', function (e) { aimX = e.clientX; aimY = e.clientY; aim(); }, { passive: true });
   window.addEventListener('pointerdown', function (e) {
     if (mode === 'off' || overUi(e.target) || e.button > 0) return;
@@ -113,6 +113,8 @@
     aimX = e.clientX; aimY = e.clientY; aim();
     start();
   }, true);
+  // armed: a click shoots, it never follows a link (turn the weapon off to use the links), as with the shotgun
+  window.addEventListener('click', function (e) { if (mode !== 'off' && !overUi(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
   window.addEventListener('pointerup', stop, true);
   window.addEventListener('pointercancel', stop, true);
   window.addEventListener('blur', stop);

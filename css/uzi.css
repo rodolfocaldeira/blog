@@ -17,7 +17,7 @@
 .uzi-hud button:hover { color: #fff; border-color: var(--teal); }
 body.uzi-on:not(.uzi-down) { user-select: none; -webkit-user-select: none; }
 body.uzi-on, body.uzi-on * { cursor: crosshair !important; }
-body.uzi-on a, body.uzi-on .controls button, body.uzi-on .uzi-hud button { cursor: pointer !important; }
+body.uzi-on .controls button, body.uzi-on .uzi-hud button { cursor: pointer !important; }
 body.uzi-on { touch-action: none; }
 body:not(.weapon-uzi) .uzi, body:not(.weapon-shotgun) .sgun { display: none; }
 .sgun { z-index: 7; width: 240px; height: 64px; transform-origin: 32px 36px; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
