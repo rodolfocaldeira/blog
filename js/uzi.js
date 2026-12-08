@@ -53,20 +53,25 @@
 
   var hud = document.createElement('div');
   hud.className = 'uzi-hud';
-  hud.innerHTML = '<button type="button" class="uzi-weapon"></button> <button type="button" class="uzi-sound"></button> <button type="button" class="uzi-repair">Repair page</button>';
+  hud.innerHTML = '<button type="button" class="uzi-sound"></button> <button type="button" class="uzi-repair">Repair page</button>';
   document.body.appendChild(hud);
   var soundBtn = hud.querySelector('.uzi-sound');
   function showSound() { soundBtn.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); }
   soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem('blog:gunsound', soundOn ? 'on' : 'off'); } catch (e) {} showSound(); });
   hud.querySelector('.uzi-repair').addEventListener('click', repair);
-  var weaponBtn = hud.querySelector('.uzi-weapon');
+  var weaponBtn = document.getElementById('shotgun-toggle');
   function setMode(m) {
     mode = m; stop();
     document.body.classList.toggle('weapon-shotgun', m === 'shotgun');
-    weaponBtn.textContent = 'Weapon: ' + (m === 'uzi' ? 'Uzis' : 'Shotgun');
+    if (weaponBtn) {
+      var next = m === 'uzi' ? 'shotgun' : 'Uzis';
+      weaponBtn.setAttribute('aria-pressed', 'true');
+      weaponBtn.title = (m === 'uzi' ? 'Uzis' : 'Shotgun') + ' (click for ' + next + ')';
+      weaponBtn.setAttribute('aria-label', 'Weapon: ' + (m === 'uzi' ? 'Uzis' : 'shotgun') + '. Switch to ' + next);
+    }
     aim();
   }
-  weaponBtn.addEventListener('click', function () { setMode(mode === 'uzi' ? 'shotgun' : 'uzi'); });
+  if (weaponBtn) weaponBtn.addEventListener('click', function () { setMode(mode === 'uzi' ? 'shotgun' : 'uzi'); });
   showSound(); setMode('uzi');
 
   /* ---------- Guns: positions, aim, muzzle ---------- */
