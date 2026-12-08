@@ -1,0 +1,8 @@
+/* 404 page text (404.html) */
+.lost { text-align: center; padding: 1rem 0 2rem; min-height: 55vh; }
+.lost-code { font-family: var(--inline); font-size: clamp(6rem, 22vw, 11rem); line-height: .9; color: var(--teal); margin: 0; }
+.lost-title { font-family: var(--title); font-weight: normal; font-size: 2rem; text-transform: uppercase; color: var(--ink); margin: .4rem 0 .8rem; }
+.lost-shout { font-family: var(--inline); font-size: 2.2rem; line-height: 1.1; color: var(--teal); margin: 0 0 1.2rem; }
+.lost-text { max-width: 30rem; margin: 0 auto 1.2rem; }
+.lost-links { font-size: 1.05rem; }
+@media (max-width: 600px) { .lost-title { font-size: 1.6rem; } .lost-shout { font-size: 1.8rem; } }

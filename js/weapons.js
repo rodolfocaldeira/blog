@@ -1,5 +1,6 @@
-/* 404 page weapons: two pixel Uzis near the middle of the window, or a shotgun (switch in the box at the bottom,
- * keys 1 and 2). They aim at the cursor. Uzis: hold the mouse button (or Space) and they fire in turns; shotgun: click. Every bullet punches a small chunky hole in the paper (.container) and knocks pixel
+/* Weapons, on every page of the site (blog, landing page, 404): a pixel shotgun, or two pixel Uzis near the middle of
+ * the window. The crosshair button (top right) cycles shotgun, Uzis, off; keys 1 and 2 pick a weapon, Esc puts it away.
+ * <body data-weapon="uzi"> starts with the Uzis out (the 404 page). They aim at the cursor. Uzis: hold the mouse button (or Space) and they fire in turns; shotgun: click. Every bullet punches a small chunky hole in the paper (.container) and knocks pixel
  * debris into the fire. The holes are a CSS mask on the paper, so the real page is untouched: reload (or
  * "Repair page") puts it back. Same mask idea as js/shotgun.js. No dependencies. */
 (function () {
@@ -9,7 +10,7 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CELL = 6, MARGIN = 120, GAP = 62;                       // GAP: ms between shots (the two guns take turns)
   var aimX = window.innerWidth / 2, aimY = window.innerHeight / 3;
-  var mode = 'uzi', last = 0, firing = false, turn = 0, timer = null, burst = 0;
+  var mode = 'off', last = 0, firing = false, turn = 0, timer = null, burst = 0;
   var parts = [], bullets = [], looping = false;
   var holes = [], mask = null, mw = 0, mh = 0, maskBusy = false, maskDone = 0, maskURL = null;
   var soundOn = true, actx = null, noiseBuf = null;
@@ -60,7 +61,7 @@
   hud.querySelector('.uzi-repair').addEventListener('click', repair);
   var weaponBtn = document.getElementById('shotgun-toggle');
   var NAMES = { shotgun: 'Shotgun', uzi: 'Uzis', off: 'Off' };
-  var NEXT = { uzi: 'shotgun', shotgun: 'off', off: 'uzi' };       // the button: Uzis (the start), shotgun, off, Uzis ...
+  var NEXT = { off: 'shotgun', shotgun: 'uzi', uzi: 'off' };       // the button: off, shotgun, Uzis, off ...
   function setMode(m) {
     mode = m; stop();
     var b = document.body.classList;
@@ -73,7 +74,7 @@
     aim();
   }
   if (weaponBtn) weaponBtn.addEventListener('click', function () { setMode(NEXT[mode]); });
-  showSound(); setMode('uzi');
+  showSound(); setMode(document.body.getAttribute('data-weapon') === 'uzi' ? 'uzi' : 'off');
 
   /* ---------- Guns: positions, aim, muzzle ---------- */
   function place() {
@@ -120,8 +121,12 @@
   window.addEventListener('blur', stop);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { setMode('off'); return; }
-    if (e.key === '1') { setMode('uzi'); return; }
-    if (e.key === '2') { setMode('shotgun'); return; }
+    if (mode !== 'off') {
+      if (e.key === '1') { setMode('uzi'); return; }
+      if (e.key === '2') { setMode('shotgun'); return; }
+      // keep the games and arrow-key navigation quiet while shooting
+      if (['r', 'p', 's', 'f', 'ArrowLeft', 'ArrowRight'].indexOf(e.key.length === 1 ? e.key.toLowerCase() : e.key) !== -1) e.stopImmediatePropagation();
+    }
     if (e.key === ' ' && mode !== 'off' && !overUi(e.target)) { e.preventDefault(); start(); }
   });
   window.addEventListener('keyup', function (e) { if (e.key === ' ') stop(); });
@@ -196,7 +201,7 @@
 
   function accent() {
     var cs = getComputedStyle(document.documentElement);
-    return (cs.getPropertyValue('--teal') || '#368b8f').trim();
+    return (cs.getPropertyValue('--teal') || cs.getPropertyValue('--t-teal') || '#368b8f').trim();
   }
   function pieceColors(x, y) {
     var el = document.elementFromPoint(x, y), bg = null, fg = null;
