@@ -1,5 +1,5 @@
-/* 404 page: two pixel Uzis, bottom left and bottom right, aim at the cursor. Hold the mouse button (or Space)
- * and they fire in turns. Every bullet punches a small chunky hole in the paper (.container) and knocks pixel
+/* 404 page weapons: two pixel Uzis near the middle of the window, or a shotgun (switch in the box at the bottom,
+ * keys 1 and 2). They aim at the cursor. Uzis: hold the mouse button (or Space) and they fire in turns; shotgun: click. Every bullet punches a small chunky hole in the paper (.container) and knocks pixel
  * debris into the fire. The holes are a CSS mask on the paper, so the real page is untouched: reload (or
  * "Repair page") puts it back. Same mask idea as js/shotgun.js. No dependencies. */
 (function () {
@@ -9,7 +9,7 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CELL = 6, MARGIN = 120, GAP = 62;                       // GAP: ms between shots (the two guns take turns)
   var aimX = window.innerWidth / 2, aimY = window.innerHeight / 3;
-  var firing = false, turn = 0, timer = null, burst = 0;
+  var mode = 'uzi', last = 0, firing = false, turn = 0, timer = null, burst = 0;
   var parts = [], bullets = [], looping = false;
   var holes = [], mask = null, mw = 0, mh = 0, maskBusy = false, maskDone = 0, maskURL = null;
   var soundOn = true, actx = null, noiseBuf = null;
@@ -39,28 +39,57 @@
     return { el: g, x: 0, y: 0, angle: -Math.PI / 2 };
   });
 
+  var sgun = document.createElement('div');
+  sgun.className = 'sgun'; sgun.setAttribute('aria-hidden', 'true');
+  sgun.innerHTML = '<svg viewBox="0 0 60 16" width="240" height="64" shape-rendering="crispEdges">' +
+    '<rect x="0" y="6" width="18" height="7" fill="#7a4a21"/><rect x="0" y="6" width="18" height="2" fill="#94602f"/>' +
+    '<rect x="16" y="4" width="10" height="7" fill="#4b4b52"/><rect x="16" y="4" width="10" height="2" fill="#6a6a73"/>' +
+    '<rect x="26" y="5" width="32" height="3" fill="#2a2a30"/><rect x="26" y="5" width="32" height="1" fill="#55555e"/>' +
+    '<rect x="26" y="8" width="28" height="2" fill="#3a3a42"/>' +
+    '<rect x="30" y="10" width="14" height="4" fill="#7a4a21"/><rect x="30" y="10" width="14" height="1" fill="#94602f"/>' +
+    '<rect x="57" y="3" width="2" height="2" fill="#d9c27a"/></svg>';
+  document.body.appendChild(sgun);
+  var sg = { el: sgun, x: 0, y: 0, angle: -Math.PI / 2 };
+
   var hud = document.createElement('div');
   hud.className = 'uzi-hud';
-  hud.innerHTML = '<button type="button" class="uzi-sound"></button> <button type="button" class="uzi-repair">Repair page</button>';
+  hud.innerHTML = '<button type="button" class="uzi-weapon"></button> <button type="button" class="uzi-sound"></button> <button type="button" class="uzi-repair">Repair page</button>';
   document.body.appendChild(hud);
   var soundBtn = hud.querySelector('.uzi-sound');
   function showSound() { soundBtn.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); }
   soundBtn.addEventListener('click', function () { soundOn = !soundOn; try { localStorage.setItem('blog:gunsound', soundOn ? 'on' : 'off'); } catch (e) {} showSound(); });
   hud.querySelector('.uzi-repair').addEventListener('click', repair);
-  showSound();
+  var weaponBtn = hud.querySelector('.uzi-weapon');
+  function setMode(m) {
+    mode = m; stop();
+    document.body.classList.toggle('weapon-shotgun', m === 'shotgun');
+    weaponBtn.textContent = 'Weapon: ' + (m === 'uzi' ? 'Uzis' : 'Shotgun');
+    aim();
+  }
+  weaponBtn.addEventListener('click', function () { setMode(mode === 'uzi' ? 'shotgun' : 'uzi'); });
+  showSound(); setMode('uzi');
 
   /* ---------- Guns: positions, aim, muzzle ---------- */
   function place() {
-    guns[0].x = 56; guns[1].x = window.innerWidth - 56;
+    var off = Math.min(210, window.innerWidth * 0.27), cx = window.innerWidth / 2;
+    guns[0].x = cx - off; guns[1].x = cx + off;
     guns[0].y = guns[1].y = window.innerHeight - 22;
+    sg.x = cx; sg.y = window.innerHeight - 18;
   }
   function aim() {
+    sg.angle = Math.atan2(aimY - sg.y, aimX - sg.x);
+    sgun.style.left = (sg.x - 32) + 'px'; sgun.style.top = (sg.y - 36) + 'px';
+    sgun.style.transform = 'rotate(' + sg.angle + 'rad)' + (Math.cos(sg.angle) < 0 ? ' scaleY(-1)' : '');
     guns.forEach(function (g) {
       g.angle = Math.atan2(aimY - g.y, aimX - g.x);
       var flip = Math.cos(g.angle) < 0 ? ' scaleY(-1)' : '';
       g.el.style.left = (g.x - 40) + 'px'; g.el.style.top = (g.y - 32) + 'px';
       g.el.style.transform = 'rotate(' + g.angle + 'rad)' + flip;
     });
+  }
+  function sgMuzzle() {
+    var oy = Math.cos(sg.angle) < 0 ? 10 : -10;
+    return { x: sg.x + Math.cos(sg.angle) * 200 - Math.sin(sg.angle) * oy, y: sg.y + Math.sin(sg.angle) * 200 + Math.cos(sg.angle) * oy };
   }
   function muzzle(g) {
     var oy = Math.cos(g.angle) < 0 ? 12 : -12;                 // barrel centre: 76 px along, 12 px above the pivot
@@ -83,6 +112,8 @@
   window.addEventListener('blur', stop);
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { document.body.classList.toggle('uzi-off'); stop(); return; }
+    if (e.key === '1') { setMode('uzi'); return; }
+    if (e.key === '2') { setMode('shotgun'); return; }
     if (e.key === ' ' && !overUi(e.target) && !document.body.classList.contains('uzi-off')) { e.preventDefault(); start(); }
   });
   window.addEventListener('keyup', function (e) { if (e.key === ' ') stop(); });
@@ -90,11 +121,32 @@
   function start() {
     if (firing || document.body.classList.contains('uzi-off')) return;
     firing = true; burst = 0; document.body.classList.add('uzi-down');
+    if (mode === 'shotgun') { blastShot(); return; }
     fire(); timer = setInterval(fire, GAP);
   }
   function stop() { if (!firing) return; firing = false; clearInterval(timer); document.body.classList.remove('uzi-down'); }
 
   /* ---------- Shooting ---------- */
+  function blastShot() {
+    var now = Date.now();
+    if (now - last < 380) return;
+    last = now;
+    var m = sgMuzzle();
+    blast();
+    if (!reduced) {
+      sgun.animate([{ translate: '0 0' }, { translate: (-Math.cos(sg.angle) * 16) + 'px ' + (-Math.sin(sg.angle) * 16) + 'px' }, { translate: '0 0' }], { duration: 220, easing: 'ease-out' });
+      paper.animate([{ translate: '0 0' }, { translate: (Math.random() * 6 - 3) + 'px 3px' }, { translate: '0 0' }], { duration: 140 });
+    }
+    for (var i = 0; i < 12; i++) spark(m.x, m.y, sg.angle + (Math.random() - .5) * .9, 3 + Math.random() * 7, i % 2 ? '#ffd24a' : '#ff7a2a', 3 + Math.random() * 4, .35);
+    for (var j = 0; j < 5; j++) smoke(m.x, m.y);
+    var spread = 22 + Math.min(60, Math.hypot(aimX - m.x, aimY - m.y) * 0.07);
+    for (var p = 0; p < 9; p++) {
+      var a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * spread;
+      bullets.push({ sx: m.x, sy: m.y, x: m.x, y: m.y, tx: aimX + Math.cos(a) * r, ty: aimY + Math.sin(a) * r, t: -Math.random() * 40, dur: reduced ? 1 : 70 + Math.random() * 60, big: true });
+    }
+    loop();
+  }
+
   function fire() {
     var g = guns[turn]; turn = 1 - turn; burst++;
     var m = muzzle(g);
@@ -114,13 +166,13 @@
     loop();
   }
 
-  function impact(x, y) {
+  function impact(x, y, big) {
     var rect = paper.getBoundingClientRect();
     var inside = x > rect.left && x < rect.right && y > rect.top && y < rect.bottom;
     var colors = [accent(), '#ffffff'];
     if (inside) {
       colors = pieceColors(x, y);
-      var rad = 7 + Math.random() * 9;
+      var rad = big ? 10 + Math.random() * 16 : 7 + Math.random() * 9;
       for (var cx = -rad; cx <= rad; cx += CELL) {
         for (var cy = -rad; cy <= rad; cy += CELL) {
           if (Math.hypot(cx, cy) < rad * (0.7 + Math.random() * 0.4)) holes.push(Math.floor((x - rect.left + MARGIN + cx) / CELL), Math.floor((y - rect.top + MARGIN + cy) / CELL));
@@ -206,11 +258,11 @@
     fctx.clearRect(0, 0, fx.width, fx.height);
     for (var i = bullets.length - 1; i >= 0; i--) {
       var b = bullets[i];
-      b.t += dt; var f = Math.min(1, b.t / b.dur), ox = b.x, oy = b.y;
+      b.t += dt; if (b.t < 0) continue; var f = Math.min(1, b.t / b.dur), ox = b.x, oy = b.y;
       b.x = b.sx + (b.tx - b.sx) * f; b.y = b.sy + (b.ty - b.sy) * f;
       fctx.fillStyle = 'rgba(255,170,60,.7)'; fctx.fillRect(Math.round((b.x + ox) / 2) - 1, Math.round((b.y + oy) / 2) - 1, 2, 2);
       fctx.fillStyle = '#fff6c8'; fctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 1, 3, 3);
-      if (f >= 1) { impact(b.tx, b.ty); bullets.splice(i, 1); }
+      if (f >= 1) { impact(b.tx, b.ty, b.big); bullets.splice(i, 1); }
     }
     for (var j = parts.length - 1; j >= 0; j--) {
       var q = parts[j];
@@ -222,15 +274,33 @@
     fctx.globalAlpha = 1;
   }
 
-  /* ---------- Sound (synthesised): a short, dry crack per shot ---------- */
-  function shot() {
-    if (!soundOn) return;
+  /* ---------- Sound (synthesised): a short, dry crack per Uzi shot, a boom for the shotgun ---------- */
+  function ctx() {
+    if (!soundOn) return false;
     if (!actx) {
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { soundOn = false; return; }
-      actx = new AC(); noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.2), actx.sampleRate);
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { soundOn = false; return false; }
+      actx = new AC(); noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.5), actx.sampleRate);
       var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     if (actx.state === 'suspended') actx.resume();
+    return true;
+  }
+  function noise(dur, vol, cutoff) {
+    var t = actx.currentTime, n = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    n.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = cutoff;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    n.connect(f); f.connect(g); g.connect(actx.destination); n.start(t); n.stop(t + dur);
+  }
+  function blast() {
+    if (!ctx()) return;
+    noise(0.35, 0.9, 3200); noise(0.12, 0.7, 900);
+    var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(35, t + 0.3);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.34);
+  }
+  function shot() {
+    if (!ctx()) return;
     var t = actx.currentTime, n = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain();
     n.buffer = noiseBuf; fl.type = 'bandpass'; fl.frequency.value = 1400 + Math.random() * 900; fl.Q.value = 0.7;
     g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
